@@ -55,6 +55,45 @@
                 url.searchParams.get('collision') ?? url.searchParams.get('voxel') ?? bootstrap.collisionUrl ?? null;
             const settingsUrl = url.searchParams.get('settings') ?? bootstrap.settingsUrl ?? './settings.json';
             const contentUrl = url.searchParams.get('content') ?? bootstrap.contentUrl ?? './scene.compressed.ply';
+            // This deployment accepts publisher-owned assets only. Generic viewer documents and local QA keep
+            // the upstream URL behavior. Check all entry URLs before starting any request.
+            const allowedDekaHobbyAssets = () => {
+                try {
+                    const clean = (asset) => !asset.username && !asset.password && !asset.search && !asset.hash;
+                    const model = new URL(contentUrl, url);
+                    const assetOrigin = 'https://splat.dekahobby.com';
+                    const release = model.pathname.match(
+                        /^(\/scenes\/([a-z0-9]+(?:-[a-z0-9]+)*)\/releases\/sha256-[a-f0-9]{64}\/)model\/v1\/(?:lod-)?meta\.json$/
+                    );
+                    if (!release || !clean(model) || model.origin !== assetOrigin) return false;
+                    const [, prefix, slug] = release;
+                    const settings = new URL(settingsUrl, url);
+                    const fromRelease = (value, path) => {
+                        if (value === null) return true;
+                        const asset = new URL(value, url);
+                        return (
+                            clean(asset) &&
+                            asset.origin === assetOrigin &&
+                            asset.pathname.startsWith(prefix) &&
+                            path.test(asset.pathname.slice(prefix.length))
+                        );
+                    };
+                    return (
+                        clean(settings) &&
+                        settings.origin === url.origin &&
+                        [`/tours/${slug}/settings.json`, `/tours/${slug}/settings-id.json`].includes(
+                            settings.pathname
+                        ) &&
+                        fromRelease(posterUrl, /^thumbnail(?:-xl)?\.webp$/) &&
+                        fromRelease(skyboxUrl, /^skybox\/.+/) &&
+                        fromRelease(collisionUrl, /^collision\/scene\.voxel\.json$/)
+                    );
+                } catch {
+                    return false;
+                }
+            };
+            const assetsAllowed =
+                !['dekahobby.com', 'www.dekahobby.com'].includes(url.hostname) || allowedDekaHobbyAssets();
             // the bootstrap's alone: a url param would let a link run any wasm in this origin
             const gsafDecoderUrl = bootstrap.gsafDecoderUrl ?? null;
             const zstdDecoderUrl = bootstrap.zstdDecoderUrl ?? null;
@@ -82,11 +121,9 @@
             // twice, and the spz parser cannot read a prefetched response. Every other splat
             // parser consumes it, so they keep the head start. `isPrefetchable` in src/index.ts
             // applies the same rule for embedders that do not pass `contents`.
-            const contentName = (
-                contentFilename ??
-                new URL(contentUrl, location.href).pathname.split('/').pop() ??
-                ''
-            ).toLowerCase();
+            const contentName = assetsAllowed
+                ? (contentFilename ?? new URL(contentUrl, location.href).pathname.split('/').pop() ?? '').toLowerCase()
+                : '';
             const prefetchContent =
                 contentName !== 'lod-meta.json' && !contentName.endsWith('.lcc2') && !contentName.endsWith('.spz');
 
@@ -100,8 +137,8 @@
                 collisionUrl,
                 gsafDecoderUrl,
                 zstdDecoderUrl,
-                poster: posterUrl && createImage(posterUrl),
-                contents: prefetchContent ? fetch(contentUrl) : undefined,
+                poster: assetsAllowed && posterUrl ? createImage(posterUrl) : undefined,
+                contents: assetsAllowed && prefetchContent ? fetch(contentUrl) : undefined,
                 ui: has('noui') ? false : flags.ui,
                 reticle: flag('reticle'),
                 noanim: flag('noanim'),
@@ -131,10 +168,14 @@
                 exposeGlobals: true
             };
 
-            window.sse = {
-                options: sseOptions,
-                settings: bootstrap.settings ?? fetch(settingsUrl).then((response) => response.json())
-            };
+            const settings = assetsAllowed
+                ? (bootstrap.settings ?? fetch(settingsUrl).then((response) => response.json()))
+                : Promise.reject(new Error('Viewer URL is outside the DekaHobby asset policy'));
+            // The fetches start before the runtime module is ready. Observe any early rejection
+            // without replacing either promise; createViewer handles the original error.
+            sseOptions.contents?.catch(() => {});
+            if (!assetsAllowed || bootstrap.settings == null) settings.catch(() => {});
+            window.sse = { options: sseOptions, settings };
         </script>
     </head>
     <body>
@@ -146,7 +187,9 @@
 
             // the viewer builds its own subtree (canvas, ui, icons) inside the container; the
             // standalone document's container is the page itself
-            createViewer({ container: document.body, settings, ...options });
+            createViewer({ container: document.body, settings, ...options, onInfo: false }).catch((error) =>
+                console.error(error)
+            );
         </script>
     </body>
 </html>

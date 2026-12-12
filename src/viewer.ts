@@ -483,8 +483,8 @@ class Viewer {
         // until it has all downloaded. The handler runs as a microtask of the asset's load event,
         // so no frame renders unclamped.
         // Both chains below are started and never awaited, so each needs a rejection handler or
-        // a failed load is reported as unhandled. Nothing is logged here: `loadGsplat` already
-        // logs its own asset errors, the skybox and collision loads resolve to null on failure,
+        // a failed load is reported as unhandled. Nothing is logged here: `createViewer` already
+        // reports model load failures, the skybox and collision loads resolve to null on failure,
         // and a destroy mid-load rejects deliberately.
         const ignoreLoadFailure = () => {
             // intentionally ignored

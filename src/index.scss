@@ -507,6 +507,12 @@
             color: var(--sse-text-light);
             text-align: center;
             text-shadow: 0 0 4px color-mix(in srgb, var(--sse-bkg) 50%, transparent);
+
+            &[role='alert'] {
+                padding: 8px;
+                border-radius: 6px;
+                background: var(--sse-bkg);
+            }
         }
 
         > .sse-loadingBar {
@@ -1476,6 +1482,8 @@
 
             > svg {
                 display: block;
+                width: clamp(16px, 5vw, 20px);
+                height: clamp(16px, 5vw, 20px);
 
                 > g {
                     &.sse-stroke {
@@ -1514,8 +1522,8 @@
             background-color: color-mix(in srgb, var(--sse-bkg) 60%, transparent);
 
             > button {
-                width: 34px;
-                height: 34px;
+                width: clamp(30px, 8vw, 34px);
+                height: clamp(30px, 8vw, 34px);
                 background-color: transparent;
 
                 &:hover {
@@ -1531,7 +1539,9 @@
                 gap: 8px;
                 padding: 0 12px;
                 white-space: nowrap;
-                width: 300px;
+                box-sizing: border-box;
+                width: min(240px, calc(100vw - 84px));
+                max-width: calc(100vw - 84px);
                 // the bar's full height, so its hover highlight fills the space between the
                 // arrows as theirs do
                 align-self: stretch;
@@ -1612,8 +1622,8 @@
                 position: absolute;
                 top: 50%;
                 transform: translateY(-50%);
-                width: 44px;
-                height: 80px;
+                width: clamp(40px, 11vw, 44px);
+                height: clamp(56px, 20vw, 80px);
                 background-color: color-mix(in srgb, var(--sse-bkg) 30%, transparent);
 
                 &:active {

@@ -565,7 +565,9 @@ const initUI = (
     tooltip.register(dom.arMode, localize('tooltip.enter-ar'), 'top');
     tooltip.register(dom.vrMode, localize('tooltip.enter-vr'), 'top');
     tooltip.register(dom.enterFullscreen, localize('tooltip.fullscreen'), 'top');
-    tooltip.register(dom.exitFullscreen, localize('tooltip.fullscreen'), 'top');
+    tooltip.register(dom.exitFullscreen, localize('tooltip.exit-fullscreen'), 'top');
+    tooltip.register(root.querySelector('.sse-annotationPrev'), localize('annotation.previous'), 'bottom');
+    tooltip.register(root.querySelector('.sse-annotationNext'), localize('annotation.next'), 'bottom');
 
     return () => {
         for (const dispose of disposers) {

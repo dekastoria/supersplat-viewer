@@ -1,9 +1,17 @@
 import type { ViewerHandle, XrMode } from '../types';
 
+// DekaHobby MVP: retain upstream XR, but do not offer or launch sessions.
+const XR_ENABLED = false;
+
 const initXrControls = (viewer: Pick<ViewerHandle, 'state' | 'events' | 'startXR'>, root: HTMLElement) => {
     const { state, events } = viewer;
     const ar = root.querySelector<HTMLButtonElement>('.sse-arMode');
     const vr = root.querySelector<HTMLButtonElement>('.sse-vrMode');
+    if (!XR_ENABLED) {
+        ar.classList.toggle('sse-hidden', true);
+        vr.classList.toggle('sse-hidden', true);
+        return (): void => undefined;
+    }
     const modal = root.querySelector<HTMLElement>('.sse-xrModal');
     const ok = root.querySelector<HTMLButtonElement>('.sse-xrModalOk');
     const cancel = root.querySelector<HTMLButtonElement>('.sse-xrModalCancel');
@@ -52,4 +60,4 @@ const initXrControls = (viewer: Pick<ViewerHandle, 'state' | 'events' | 'startXR
     };
 };
 
-export { initXrControls };
+export { initXrControls, XR_ENABLED };

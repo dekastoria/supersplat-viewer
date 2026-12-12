@@ -21,15 +21,19 @@
     "tooltip.settings": "Settings",
     "tooltip.help": "Info",
     "tooltip.controls": "Controls",
+    "tooltip.close-controls": "Close controls",
+    "tooltip.close-info": "Close info",
     "tooltip.enter-ar": "Enter AR",
     "tooltip.enter-vr": "Enter VR",
     "tooltip.fullscreen": "Fullscreen",
+    "tooltip.exit-fullscreen": "Exit Fullscreen",
 
     "help.section.orbit": "Orbit Mode",
     "help.section.fly": "Fly Mode",
     "help.section.walk": "Walk Mode",
     "help.section.anim": "Animation",
     "help.tab.global": "Global",
+    "help.tab.camera": "Camera controls",
 
     "help.action.orbit": "Orbit",
     "help.action.pan": "Pan",
@@ -82,5 +86,11 @@
     "xr-hint.place": "Pinch, point at a floor or table, then let go",
     "xr-hint.place-controller": "Hold the trigger, point at a floor or table, then let go",
     "xr-hint.place-screen": "Touch a floor or table to place, two fingers to resize and turn",
-    "xr-hint.stalled": "Nothing happening? Switch tabs and back."
+    "xr-hint.stalled": "Nothing happening? Switch tabs and back.",
+
+    "loading.label": "Loading tour",
+    "loading.error": "The tour could not be loaded. Reload the page to try again.",
+    "annotation.previous": "Previous annotation",
+    "annotation.next": "Next annotation",
+    "annotation.info": "Annotation information"
 }

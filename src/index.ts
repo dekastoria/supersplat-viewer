@@ -19,6 +19,7 @@ import type { Collision } from './collision';
 import { observe } from './core/observe';
 import { loadGsaf } from './gsaf/gsaf-player';
 import { initLocalization } from './localization';
+import type { Localize } from './localization';
 import type { CreateViewerOptions } from './options';
 import { persistPreferences, readPreferences } from './preferences';
 import { canvasPixelRatio, Quality, resolutionScaleFor } from './quality';
@@ -26,6 +27,7 @@ import { importSettings } from './settings';
 import type { Config, Global, State, ViewerHandle } from './types';
 import { initPoster, initUI } from './ui';
 import uiHtml from './ui.html';
+import { XR_ENABLED } from './ui/xr-controls';
 import { Viewer } from './viewer';
 import { registerZstdDecoder } from './zstd-decoder';
 import { version as appVersion } from '../package.json';
@@ -110,10 +112,7 @@ const loadGsplat = async (
             }
         });
 
-        asset.on('error', (err) => {
-            console.log(err);
-            reject(err);
-        });
+        asset.on('error', reject);
 
         app.assets.add(asset);
         app.assets.load(asset);
@@ -317,7 +316,7 @@ const resolveConfig = (options: CreateViewerOptions): Config => ({
     ministats: options.ministats ?? false,
     colorize: options.colorize ?? false,
     fullload: options.fullload ?? false,
-    vr: options.vr ?? false,
+    vr: XR_ENABLED && (options.vr ?? false),
     aa: options.aa,
     stochastic: options.stochastic ?? false,
     // the direct source reads the engine's own splat files, not the container a gsaf sequence
@@ -355,6 +354,32 @@ const createViewer = async (options: CreateViewerOptions): Promise<ViewerHandle>
     }
 
     container.appendChild(root);
+    // Translate the instance before awaiting settings or a graphics device, so any early
+    // failure is reported in the same language as the native controls.
+    const localize = initLocalization(config.lang, root);
+    const showLoadError = () => {
+        if (!config.ui) return;
+        const loadingText = root.querySelector('.sse-loadingText');
+        loadingText.setAttribute('role', 'alert');
+        loadingText.textContent = localize('loading.error');
+        root.querySelector('.sse-loadingWrap').classList.remove('sse-hidden');
+        root.querySelector('.sse-loadingBar').classList.add('sse-hidden');
+    };
+
+    return initializeViewer(options, config, root, localize, showLoadError).catch((error) => {
+        showLoadError();
+        throw error;
+    });
+};
+
+const initializeViewer = async (
+    options: CreateViewerOptions,
+    config: Config,
+    root: HTMLElement,
+    localize: Localize,
+    showLoadError: () => void
+): Promise<ViewerHandle> => {
+    const { container } = options;
     const canvas = root.querySelector('canvas');
 
     // create events
@@ -368,8 +393,9 @@ const createViewer = async (options: CreateViewerOptions): Promise<ViewerHandle>
     }
 
     // resolve settings after showing the poster, including a fetch started by the document
-    const settingsJson =
-        typeof options.settings === 'string' ? await (await fetch(options.settings)).json() : await options.settings;
+    const settings = importSettings(
+        typeof options.settings === 'string' ? await (await fetch(options.settings)).json() : await options.settings
+    );
 
     const preferences = readPreferences(platform.mobile);
 
@@ -382,9 +408,6 @@ const createViewer = async (options: CreateViewerOptions): Promise<ViewerHandle>
     resizeCanvas(canvas, measureCanvas(canvas), resolutionScaleFor(preferences.quality, stochastic));
 
     const { app, camera, renderer } = await createApp(canvas, config);
-
-    // translate the markup and get this instance's string lookup, before the ui reads any
-    const localize = initLocalization(config.lang, root);
 
     const state = observe<State>(events, {
         loaded: false,
@@ -419,7 +442,7 @@ const createViewer = async (options: CreateViewerOptions): Promise<ViewerHandle>
 
     const global: Global = {
         app,
-        settings: importSettings(settingsJson),
+        settings,
         config,
         state,
         events,
@@ -449,20 +472,16 @@ const createViewer = async (options: CreateViewerOptions): Promise<ViewerHandle>
     // aborted by the viewer's destroy, which lets a gsaf load release its worker mid-wait
     const loading = new AbortController();
     const sequenceLoad = isGsaf(config.contentUrl, config.contentFilename)
-        ? loadGsaf(
-              app,
-              config.contents ?? fetch(config.contentUrl),
-              config.gsafDecoderUrl,
-              onProgress,
-              loading.signal
-          ).catch((err: Error) => {
-              if (!destroyed) console.log(err);
-              throw err;
-          })
+        ? loadGsaf(app, config.contents ?? fetch(config.contentUrl), config.gsafDecoderUrl, onProgress, loading.signal)
         : null;
     const gsplatLoad = sequenceLoad
         ? sequenceLoad.then((player) => player.entity)
         : loadGsplat(app, config, onProgress, () => destroyed);
+    void gsplatLoad.catch((error) => {
+        if (destroyed) return;
+        showLoadError();
+        console.error(error);
+    });
 
     // Load skybox (continue without if it fails — e.g. CORS, 404)
     const skyboxLoad =
@@ -530,7 +549,7 @@ const createViewer = async (options: CreateViewerOptions): Promise<ViewerHandle>
         setMoveInput: (x, z) => viewer.setMoveInput(x, z),
         requestFullscreen: () => viewer.requestFullscreen(),
         exitFullscreen: () => viewer.exitFullscreen(),
-        startXR: (mode) => viewer.startXR(mode),
+        startXR: (mode) => (XR_ENABLED ? viewer.startXR(mode) : Promise.reject(new Error('XR is disabled'))),
         endXR: () => viewer.endXR(),
         destroy: () => viewer.destroy()
     };

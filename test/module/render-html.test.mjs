@@ -20,24 +20,90 @@ const readBootstrap = (document) => {
 // Run a document's head script, which turns the bootstrap and the page url into createViewer's
 // options, against just enough of a browser for it, and return those options. Its fetches never
 // settle, so nothing is left to reject once the test ends.
-const resolveOptions = (document, search = '') => {
+const resolveBootstrap = (document, search = '', viewerUrl = 'https://example.com/viewer/') => {
     const scripts = [...document.matchAll(/<script type="module">([\s\S]*?)<\/script>/g)].map((match) => match[1]);
     const source = scripts.find((script) => script.includes('window.sse = {'));
     assert.ok(source, 'head script missing');
     const bootstrapText = document.match(BOOTSTRAP_BLOCK)[1];
     const window = {};
+    const requests = [];
+    const images = [];
     const browser = {
-        location: { href: `https://example.com/viewer/${search}` },
+        location: { href: `${viewerUrl}${search}` },
         document: { getElementById: () => ({ textContent: bootstrapText }) },
         Image: class {
-            src = '';
+            set src(url) {
+                images.push(url);
+            }
         },
-        fetch: () => new Promise(() => undefined),
+        fetch: (url) => {
+            requests.push(url);
+            return new Promise(() => undefined);
+        },
         window
     };
     new Function(...Object.keys(browser), source)(...Object.values(browser));
-    return window.sse.options;
+    return { ...window.sse, requests, images };
 };
+const resolveOptions = (document, search) => resolveBootstrap(document, search).options;
+
+describe('DekaHobby production document URL policy', () => {
+    const app = 'https://dekahobby.com/viewer/app/';
+    const release = `https://splat.dekahobby.com/scenes/knmp-bumiharjo/releases/sha256-${'a'.repeat(64)}`;
+    const params = (overrides = {}) =>
+        '?' +
+        new URLSearchParams({
+            content: `${release}/model/v1/lod-meta.json`,
+            poster: `${release}/thumbnail-xl.webp`,
+            settings: '/tours/knmp-bumiharjo/settings-id.json',
+            lang: 'id',
+            ...overrides
+        });
+
+    it('accepts the published LOD embed without prefetching its index twice', () => {
+        const { requests, images, options } = resolveBootstrap(html, params(), app);
+        assert.deepEqual(requests, ['/tours/knmp-bumiharjo/settings-id.json']);
+        assert.deepEqual(images, [`${release}/thumbnail-xl.webp`]);
+        assert.equal(options.lang, 'id');
+        assert.equal(options.contents, undefined);
+    });
+
+    it('accepts Single and optional assets from the same immutable release', () => {
+        const content = `${release}/model/v1/meta.json`;
+        const settings = '/tours/knmp-bumiharjo/settings.json';
+        const collision = `${release}/collision/scene.voxel.json`;
+        const skybox = `${release}/skybox/site.webp`;
+        const { requests, options } = resolveBootstrap(html, params({ content, settings, collision, skybox }), app);
+        assert.deepEqual(requests, [content, settings]);
+        assert.equal(options.collisionUrl, collision);
+        assert.equal(options.skyboxUrl, skybox);
+    });
+
+    for (const [asset, value] of [
+        ['content', 'https://media.invalid/model/v1/meta.json'],
+        ['poster', 'https://media.invalid/image.webp'],
+        ['settings', 'https://media.invalid/settings.json'],
+        ['settings', '/tours/another-tour/settings.json'],
+        ['skybox', `${release.replaceAll('knmp-bumiharjo', 'another-tour')}/skybox/site.webp`],
+        ['collision', `${release}/unused/scene.voxel.json`]
+    ]) {
+        it(`rejects out-of-policy ${asset} before any asset request (${new URL(value, app).pathname})`, async () => {
+            const { settings, options, requests, images } = resolveBootstrap(html, params({ [asset]: value }), app);
+            assert.deepEqual(requests, []);
+            assert.deepEqual(images, []);
+            assert.equal(options.lang, 'id');
+            await assert.rejects(settings, /outside the DekaHobby asset policy/);
+        });
+    }
+
+    it('preserves generic and localhost documents', () => {
+        const content = 'https://media.invalid/model/v1/meta.json';
+        for (const host of ['http://127.0.0.1:4324/viewer/app/', 'https://example.com/viewer/']) {
+            const { requests } = resolveBootstrap(html, params({ content }), host);
+            assert.equal(requests[0], content);
+        }
+    });
+});
 
 describe('renderViewerHtml', () => {
     it('returns the shipped document unmodified when given no options', () => {
@@ -163,7 +229,14 @@ describe('renderViewerHtml', () => {
         }
         // settings is the exception: inline settings beat `?settings=`, so a published
         // experience cannot be repointed at another settings file
-        assert.ok(html.includes('settings: bootstrap.settings ?? fetch(settingsUrl)'));
+        const settings = { version: 2 };
+        const rendered = renderViewerHtml({ bootstrap: { settings } });
+        const resolved = resolveBootstrap(rendered, '?settings=/other.json');
+        assert.deepEqual(resolved.settings, settings);
+        assert.ok(!resolved.requests.includes('/other.json'));
+        assert.ok(resolveBootstrap(html, '?settings=/other.json').requests.includes('/other.json'));
+        // Do not throw in the head before the localized startup error handler can run.
+        assert.equal(resolveBootstrap(renderViewerHtml({ bootstrap: { settings: false } })).settings, false);
         // contentFilename names the bootstrap's contentUrl, so a ?content= override drops it
         assert.match(html, /searchParams\.has\('content'\) \? null : \(?bootstrap\.contentFilename/);
         // the gsaf decoder is code, so only the bootstrap names it, never a url param

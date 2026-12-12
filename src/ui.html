@@ -18,8 +18,8 @@
     <div class="sse-poster"></div>
 
     <!-- Loading Indicator -->
-    <div class="sse-loadingWrap">
-        <div class="sse-loadingText"></div>
+    <div class="sse-loadingWrap" role="status" data-i18n-aria-label="loading.label">
+        <div class="sse-loadingText">0%</div>
         <div class="sse-loadingBar"></div>
     </div>
 
@@ -34,13 +34,13 @@
         <!-- Buttons Panel -->
         <div class="sse-buttonsContainer">
             <div class="sse-buttonGroup">
-                <button class="sse-play sse-controlButton sse-hidden">
+                <button class="sse-play sse-controlButton sse-hidden" data-i18n-aria-label="tooltip.play">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24">
                         <g class="sse-stroke"><use href="#playIcon" /></g>
                         <g class="sse-fill"><use href="#playIcon" /></g>
                     </svg>
                 </button>
-                <button class="sse-pause sse-controlButton sse-hidden">
+                <button class="sse-pause sse-controlButton sse-hidden" data-i18n-aria-label="tooltip.pause">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px">
                         <g class="sse-stroke"><use href="#pauseIcon" /></g>
                         <g class="sse-fill"><use href="#pauseIcon" /></g>
@@ -51,19 +51,28 @@
             <div class="sse-spacer"></div>
 
             <div class="sse-buttonGroup">
-                <button class="sse-orbitCamera sse-controlButton sse-toggle sse-left">
+                <button
+                    class="sse-orbitCamera sse-controlButton sse-toggle sse-left"
+                    data-i18n-aria-label="tooltip.orbit-camera"
+                >
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24">
                         <g class="sse-stroke"><use href="#orbitIcon" /></g>
                         <g class="sse-fill"><use href="#orbitIcon" /></g>
                     </svg>
                 </button>
-                <button class="sse-flyCamera sse-controlButton sse-toggle sse-right">
+                <button
+                    class="sse-flyCamera sse-controlButton sse-toggle sse-right"
+                    data-i18n-aria-label="tooltip.fly-camera"
+                >
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24">
                         <g class="sse-stroke"><use href="#flyIcon" /></g>
                         <g class="sse-fill"><use href="#flyIcon" /></g>
                     </svg>
                 </button>
-                <button class="sse-fpsCamera sse-controlButton sse-toggle sse-right sse-hidden">
+                <button
+                    class="sse-fpsCamera sse-controlButton sse-toggle sse-right sse-hidden"
+                    data-i18n-aria-label="tooltip.walk-mode"
+                >
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24">
                         <g class="sse-stroke"><use href="#walkIcon" /></g>
                         <g class="sse-fill"><use href="#walkIcon" /></g>
@@ -73,43 +82,46 @@
 
             <div class="sse-buttonGroup">
                 <!-- the panels (settings, controls, info), then the ways to view: AR, VR, fullscreen -->
-                <button class="sse-settings sse-controlButton">
+                <button class="sse-settings sse-controlButton" data-i18n-aria-label="tooltip.settings">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24">
                         <g class="sse-stroke"><use href="#settingsIcon" /></g>
                         <g class="sse-fill"><use href="#settingsIcon" /></g>
                     </svg>
                 </button>
-                <button class="sse-controlsButton sse-controlButton">
+                <button class="sse-controlsButton sse-controlButton" data-i18n-aria-label="tooltip.controls">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24">
                         <g class="sse-stroke"><use href="#keyboardIcon" /></g>
                         <g class="sse-fill"><use href="#keyboardIcon" /></g>
                     </svg>
                 </button>
-                <button class="sse-info sse-controlButton">
+                <button class="sse-info sse-controlButton" data-i18n-aria-label="tooltip.help">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24">
                         <g class="sse-stroke"><use href="#infoIcon" /></g>
                         <g class="sse-fill"><use href="#infoIcon" /></g>
                     </svg>
                 </button>
-                <button class="sse-arMode sse-controlButton sse-hidden">
+                <button class="sse-arMode sse-controlButton sse-hidden" data-i18n-aria-label="tooltip.enter-ar">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24">
                         <g class="sse-stroke"><use href="#arIcon" /></g>
                         <g class="sse-fill"><use href="#arIcon" /></g>
                     </svg>
                 </button>
-                <button class="sse-vrMode sse-controlButton sse-hidden">
+                <button class="sse-vrMode sse-controlButton sse-hidden" data-i18n-aria-label="tooltip.enter-vr">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24">
                         <g class="sse-stroke"><use href="#vrIcon" /></g>
                         <g class="sse-fill"><use href="#vrIcon" /></g>
                     </svg>
                 </button>
-                <button class="sse-enterFullscreen sse-controlButton">
+                <button class="sse-enterFullscreen sse-controlButton" data-i18n-aria-label="tooltip.fullscreen">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24">
                         <g class="sse-stroke"><use href="#enterFullscreenIcon" /></g>
                         <g class="sse-fill"><use href="#enterFullscreenIcon" /></g>
                     </svg>
                 </button>
-                <button class="sse-exitFullscreen sse-controlButton sse-hidden">
+                <button
+                    class="sse-exitFullscreen sse-controlButton sse-hidden"
+                    data-i18n-aria-label="tooltip.exit-fullscreen"
+                >
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24">
                         <g class="sse-stroke"><use href="#exitFullscreenIcon" /></g>
                         <g class="sse-fill"><use href="#exitFullscreenIcon" /></g>
@@ -126,17 +138,17 @@
 
     <!-- Annotation Navigator -->
     <div class="sse-annotationNav sse-hidden">
-        <button class="sse-annotationPrev">
+        <button class="sse-annotationPrev" data-i18n-aria-label="annotation.previous">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20">
                 <g class="sse-stroke"><use href="#chevronLeftIcon" /></g>
                 <g class="sse-fill"><use href="#chevronLeftIcon" /></g>
             </svg>
         </button>
-        <div class="sse-annotationInfo">
+        <div class="sse-annotationInfo" data-i18n-aria-label="annotation.info">
             <span class="sse-annotationNavNumber"></span>
             <span class="sse-annotationNavTitle"></span>
         </div>
-        <button class="sse-annotationNext">
+        <button class="sse-annotationNext" data-i18n-aria-label="annotation.next">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20">
                 <g class="sse-stroke"><use href="#chevronRightIcon" /></g>
                 <g class="sse-fill"><use href="#chevronRightIcon" /></g>
@@ -159,7 +171,10 @@
                      global keyboard shortcuts takes its place -->
                 <span class="sse-controlsHintTitle"></span>
                 <div class="sse-controlsHintTabs">
-                    <button class="sse-controlsHintTab sse-controlsHintCameraTab">
+                    <button
+                        class="sse-controlsHintTab sse-controlsHintCameraTab"
+                        data-i18n-aria-label="help.tab.camera"
+                    >
                         <svg class="sse-controlsHintTabIcon" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                             <use href="#orbitIcon" />
                         </svg>
@@ -174,7 +189,7 @@
                 </div>
                 <span class="sse-controlsHintSubtitle"></span>
             </div>
-            <button class="sse-controlsHintClose sse-panelButton">
+            <button class="sse-controlsHintClose sse-panelButton" data-i18n-aria-label="tooltip.close-controls">
                 <svg xmlns="http://www.w3.org/2000/svg"><use href="#closeIcon" /></svg>
             </button>
         </div>
@@ -231,8 +246,12 @@
                 </div>
             </div>
             <div class="sse-settingsRow">
-                <button class="sse-frame" data-i18n="settings.frame">Frame</button>
-                <button class="sse-reset" data-i18n="settings.reset">Reset</button>
+                <button class="sse-frame" data-i18n="settings.frame" data-i18n-aria-label="tooltip.frame-scene">
+                    Frame
+                </button>
+                <button class="sse-reset" data-i18n="settings.reset" data-i18n-aria-label="tooltip.reset-camera">
+                    Reset
+                </button>
             </div>
         </div>
     </div>
@@ -243,7 +262,7 @@
     <!-- Info Panel: what is running. A host with CreateViewerOptions.onInfo shows its own instead, or none -->
     <div class="sse-infoPanel sse-hidden">
         <div class="sse-infoPanelContent" onpointerdown="event.stopPropagation()" onwheel="event.stopPropagation()">
-            <button class="sse-infoClose sse-panelButton">
+            <button class="sse-infoClose sse-panelButton" data-i18n-aria-label="tooltip.close-info">
                 <svg xmlns="http://www.w3.org/2000/svg"><use href="#closeIcon" /></svg>
             </button>
             <a
